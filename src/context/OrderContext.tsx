@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- useOrder lives with its provider by design in this codebase; moving it would churn every import. */
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 

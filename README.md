@@ -1,73 +1,59 @@
-# React + TypeScript + Vite
+# FlowServe POS — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Restaurant point-of-sale frontend: tables, orders, menu management,
+reports and user settings. Built for staff on the floor — large touch
+targets, one primary action per screen, and a calm, warm design system.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript + Vite 8
+- Tailwind CSS 4 — design tokens live in `src/index.css` (`@theme`, OKLCH)
+- React Router 7, axios, lucide-react (icons only)
 
-## React Compiler
+## Design system — Earthy Minimal
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+One deliberate palette, defined in OKLCH in `src/index.css`:
 
-## Expanding the ESLint configuration
+| Token | Value | Use |
+| --- | --- | --- |
+| cream `#F8F6EE` | page background | |
+| forest `#2E3A2F` | primary buttons, active nav | |
+| sage `#6B7F5B` | free / success | |
+| sand `#D9C9B2` | tiles, soft surfaces | |
+| terracotta `#C96F4F` | action accent, occupied | |
+| ink | text | |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Rules the code follows: concentric radius (card 20px, inner 12px),
+alpha borders (`border-black/10`) instead of solid hex, labels above
+inputs, errors that explain the fix, empty states that teach the next
+step, 44px+ touch targets, `dvh` on mobile, press squash
+(`active:scale-[0.98]`). No purple gradients, no glowing stat cards.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Shared primitives live in `src/components/ui.tsx` (`Button`, `Card`,
+`Field`, `Chip`, `EmptyState`, `Stat`). Use them instead of inventing
+new button / input styles.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Run
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
+npm run dev      # Vite, /api proxied to http://localhost:3000
+npm run build    # tsc + vite build
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Production API is `VITE_API_URL` (see `.env.production`).
+The backend is the Spring Boot service in `SylerEdd/posSystem`
+(`com.eddie.pos`); this repo only calls its REST API — it does not
+redefine menu items, prices or endpoints.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Screens
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- `/login` — sign in + quick login for saved staff
+- `/dashboard` — table floor plan + open-order panel
+- `/orders` — menu (search / section filter) + current order + payment
+- `/manage` — menu items and tables (manager only)
+- `/reports` — closed orders, revenue, receipts (manager only)
+- `/settings` — users and roles (manager only)
+
+Press `⌘K` / `Ctrl+K` anywhere to search menu items, tables and pages.

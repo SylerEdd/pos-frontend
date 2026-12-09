@@ -1,22 +1,42 @@
-import { Sidebar } from "../../components/layout/Sidebar";
-import { TopBar } from "../../components/layout/TopBar";
-import { TableManager } from "../../components/manage/TableManager"
-import { MenuManager } from "../../components/manage/MenuManager"
+import { useState } from "react";
+import { AppShell } from "../../components/layout/AppShell";
+import { TableManager } from "../../components/manage/TableManager";
+import { MenuManager } from "../../components/manage/MenuManager";
+import { cn } from "../../lib/cn";
 
 export function ManagePage() {
-  //Here maybe we could have a couple of buttons at the top for each of the things that can be changed, for now just added the table manager on its own
+  const [tab, setTab] = useState<"menu" | "tables">("menu");
+
   return (
-    <div className="flex h-screen w-screen bg-gray-50">
-      <Sidebar />
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <TopBar />
-        <div className="flex flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto bg-gray-50">
-            <MenuManager />
-            <TableManager />
-          </div>
+    <AppShell title="Manage">
+      <div className="p-6">
+        {/* One thing at a time — tabs instead of stacking Menu + Tables. */}
+        <div className="mb-5 flex gap-2" role="tablist" aria-label="Manage">
+          {(
+            [
+              ["menu", "Menu items"],
+              ["tables", "Tables"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={cn(
+                "min-h-11 cursor-pointer rounded-full px-5 text-sm font-semibold transition-colors",
+                tab === key
+                  ? "bg-forest text-white shadow-card"
+                  : "border border-black/10 bg-surface text-ink-soft hover:text-ink",
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+        {tab === "menu" ? <MenuManager /> : <TableManager />}
       </div>
-    </div>
+    </AppShell>
   );
 }

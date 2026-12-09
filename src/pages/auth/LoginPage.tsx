@@ -1,9 +1,8 @@
 import { loginUser, quickLogin } from "../../api/authApi";
-import pos_sys_image from "../../assets/pos_sys_image.png";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Lock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { Button, Field } from "../../components/ui";
 
 interface SavedUser {
   id: number;
@@ -11,52 +10,49 @@ interface SavedUser {
   fullName: string;
 }
 
+function initials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase();
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const { setUser, user, isLoading } = useAuth();
   const [form, setForm] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState({ username: "", password: "" });
+  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const [savedUsers, setSavedUsers] = useState<SavedUser[]>([]);
   const [page, setPage] = useState(0);
 
-  // useEffect to load saved users from localStorage on component mount
   useEffect(() => {
     const stored = localStorage.getItem("savedUsers");
-    if (stored) {
-      setSavedUsers(JSON.parse(stored));
-    }
+    if (stored) setSavedUsers(JSON.parse(stored));
   }, []);
 
-  // redirect to dashboard if already logged in
   useEffect(() => {
-    if (!isLoading && user) {
-      navigate("/dashboard");
-    }
-  }, [user, isLoading]);
+    if (!isLoading && user) navigate("/dashboard");
+  }, [user, isLoading, navigate]);
 
-  //hanlders
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     setErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+    setFormError("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    let valid = true;
-
     const newErrors = { username: "", password: "" };
-
+    let valid = true;
     if (!form.username.trim()) {
-      newErrors.username = "Username is required";
+      newErrors.username = "Enter your username — it can't be blank.";
       valid = false;
     }
     if (!form.password.trim()) {
-      newErrors.password = "Password is required";
+      newErrors.password = "Enter your password — it can't be blank.";
       valid = false;
     } else if (form.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+      newErrors.password = "Password must be at least 6 characters — check for a typo.";
       valid = false;
     }
     if (!valid) {
@@ -67,37 +63,26 @@ export function LoginPage() {
     try {
       setLoading(true);
       const res = await loginUser(form.username, form.password);
-      const user = res.data.user;
-
-      // it updates the auth context with the logged in user info
+      const loggedIn = res.data.user;
       setUser({
-        id: user.id,
-        username: user.username,
-        fullName: user.fullName,
-        roles: user.roles,
+        id: loggedIn.id,
+        username: loggedIn.username,
+        fullName: loggedIn.fullName,
+        roles: loggedIn.roles,
       });
-
-      // Save user to localStorage for quick login
       const stored = localStorage.getItem("savedUsers");
       const existing: SavedUser[] = stored ? JSON.parse(stored) : [];
-
-      // Only add if not already saved
-      const alreadySaved = existing.find((u) => u.id === user.id);
-      if (!alreadySaved) {
+      if (!existing.find((u) => u.id === loggedIn.id)) {
         const updated = [
           ...existing,
-          { id: user.id, username: user.username, fullName: user.fullName },
+          { id: loggedIn.id, username: loggedIn.username, fullName: loggedIn.fullName },
         ];
         localStorage.setItem("savedUsers", JSON.stringify(updated));
         setSavedUsers(updated);
       }
-
       navigate("/dashboard");
-    } catch (err: any) {
-      setErrors((prev) => ({
-        ...prev,
-        username: "Invalid username or password",
-      }));
+    } catch {
+      setFormError("That username or password didn't match. Check both and try again.");
     } finally {
       setLoading(false);
     }
@@ -113,144 +98,119 @@ export function LoginPage() {
         roles: res.data.roles,
       });
       navigate("/dashboard");
-    } catch (err) {
-      console.log(err);
+    } catch {
+      setFormError("Quick login didn't work for that user — sign in with your password instead.");
     }
   };
 
   const visibleUsers = savedUsers.slice(page * 3, page * 3 + 3);
 
-  const handlePrev = () => {
-    if (page > 0) setPage((p) => p - 1);
-  };
-
-  const handleNext = () => {
-    if ((page + 1) * 3 < savedUsers.length) setPage((p) => p + 1);
-  };
-
   return (
-    <div
-      className="h-screen w-screen flex"
-      style={{
-        background: "linear-gradient(to right, #628897 27%, #0C2B4E 74%)",
-      }}
-    >
-      <div className="grid grid-cols-2 place-items-center h-full w-full">
-        <div className="m-auto">
-          <h1
-            className="text-white font-bold text-center leading-tight"
-            style={{ fontFamily: "Arial", fontSize: "96px" }}
-          >
-            Welcome to
-            <br />
-            FlowServe
+    <div className="flex min-h-dvh w-full bg-cream text-ink">
+      {/* Brand panel — calm, warm, no gradient, no giant type. */}
+      <div className="hidden w-2/5 flex-col justify-between bg-forest p-10 text-white lg:flex">
+        <p className="text-lg font-bold tracking-tight">FlowServe</p>
+        <div>
+          <h1 className="max-w-sm text-4xl leading-tight font-bold tracking-tight">
+            Take orders fast, without the clutter.
           </h1>
-          <img
-            src={pos_sys_image}
-            // This image has created by AI
-            alt="POS System"
-            className="w-full h-full object-contain"
-          />
+          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/70">
+            Tables, orders and payments in one calm place — built for the
+            floor, not the back office.
+          </p>
         </div>
-        <div className="flex flex-col items-center justify-center gap-6 h-full w-full px-12">
-          <div className="w-full max-w-2xl p-8 bg-white rounded-4xl shadow-lg">
-            <h2 className="text-4xl font-bold mb-6 text-center">Login</h2>
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div>
-                <label
-                  htmlFor="username"
-                  className="ml-4 block text-2xl font-medium text-gray-700 mt-8 mb-4"
-                >
-                  Username
-                </label>
-                <div className="ml-4 mt-1 flex items-center gap-3">
-                  <User size={48} className="text-gray-800 shrink-0" />
-                  <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    value={form.username}
-                    onChange={handleChange}
-                    className="text-2xl block w-125 px-7 py-4 pb-5 border border-dark rounded-md shadow-sm focus:outline-2 focus:outline-offset-2 ring-2 focus:ring-dark"
-                    placeholder="Enter your username"
-                    required
-                  />
+        <p className="text-sm text-white/50">Restaurant POS</p>
+      </div>
+
+      {/* Login card */}
+      <div className="flex flex-1 items-center justify-center px-6 py-10">
+        <div className="w-full max-w-md animate-fade-up">
+          <p className="mb-2 text-lg font-bold tracking-tight lg:hidden">FlowServe</p>
+          <h2 className="text-2xl font-bold tracking-tight">Sign in</h2>
+          <p className="mt-1 text-[15px] text-muted">
+            Sign in with your staff account to start taking orders.
+          </p>
+
+          <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
+            <Field
+              label="Username"
+              name="username"
+              type="text"
+              autoComplete="username"
+              value={form.username}
+              onChange={handleChange}
+              placeholder="e.g. eddie"
+              error={errors.username}
+            />
+            <Field
+              label="Password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Your password"
+              error={errors.password}
+            />
+            {formError && (
+              <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+                {formError}
+              </p>
+            )}
+            <Button type="submit" size="lg" disabled={loading} className="w-full">
+              {loading ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+
+          <div className="mt-8 rounded-[var(--radius-card)] border border-black/10 bg-surface p-5 shadow-[var(--shadow-card)]">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">Quick login</p>
+              {savedUsers.length > 3 && (
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    disabled={page === 0}
+                    aria-label="Previous saved users"
+                    className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-black/5 disabled:opacity-40"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={(page + 1) * 3 >= savedUsers.length}
+                    aria-label="Next saved users"
+                    className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-black/5 disabled:opacity-40"
+                  >
+                    ›
+                  </button>
                 </div>
-                {errors.username && (
-                  <p className="text-red-500 text-lg mt-1">{errors.username}</p>
-                )}
-                <label
-                  htmlFor="password"
-                  className="ml-4 block text-2xl font-medium text-gray-700 mt-4 mb-4"
-                >
-                  Password
-                </label>
-                <div className="ml-4 mt-1 flex items-center gap-3">
-                  <Lock size={48} className="text-dark shrink-0" />
-                  <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    value={form.password}
-                    onChange={handleChange}
-                    className="mt-1 text-2xl block w-125 px-7 py-5 border border-dark rounded-md shadow-sm focus:outline-2 focus:outline-offset-2 ring-2 focus:border-dark"
-                    placeholder="Enter your password"
-                    required
-                  />
-                </div>
-                {errors.password && (
-                  <p className="text-red-500 text-lg mt-1">{errors.password}</p>
-                )}
-              </div>
-              <div className="flex justify-center">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="mt-7 w-115 py-5 px-7 text-2xl rounded-md bg-[#0C2B4E] text-white font-semibold hover:bg-[#0a2340] focus:outline-none focus:ring-2 focus:ring-[#0C2B4E] focus:ring-offset-2"
-                >
-                  {loading ? "Signing In..." : "Sign In"}
-                </button>
-              </div>
-            </form>
-          </div>
-          <div className="w-full max-w-2xl px-8 py-5 bg-white rounded-4xl shadow-lg">
-            <div className="flex items-center gap-6">
-              <span className="text-xl font-semibold text-gray-800 w-1/3">
-                Quick Login:
-              </span>
-              <div className="grid grid-cols-5 justify-items-center w-full">
-                <button
-                  onClick={handlePrev}
-                  className="pb-3 text-gray-500 hover:text-gray-800 text-5xl"
-                >
-                  &#8249;
-                </button>
-                {visibleUsers.length === 0 ? (
-                  <p className="textgray-400">No saved users yet</p>
-                ) : (
-                  visibleUsers.map((u) => (
-                    <div
-                      key={u.id}
-                      onClick={() => handleQuickLogin(u.id)}
-                      title={u.fullName}
-                      className="w-15 h-15 rounded-full bg-gray-200 cursor-pointer hover:ring-2 hover:ring-blue-500 flex items-center justify-center text-xl font-bold text-gray-700"
-                    >
-                      {u.fullName.charAt(0).toUpperCase() +
-                        u.fullName.charAt(1)}
-                    </div>
-                  ))
-                )}
-                {/* <div className="w-15 h-15 rounded-full bg-gray-200 cursor-pointer hover:ring-2 hover:ring-blue-500" />
-                <div className="w-15 h-15 rounded-full bg-gray-200 cursor-pointer hover:ring-2 hover:ring-blue-500" />
-                <div className="w-15 h-15 rounded-full bg-gray-200 cursor-pointer hover:ring-2 hover:ring-blue-500" /> */}
-                <button
-                  onClick={handleNext}
-                  className="pb-3 text-gray-500 hover:text-gray-800 text-5xl"
-                >
-                  &#8250;
-                </button>
-              </div>
+              )}
             </div>
+            {visibleUsers.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">
+                No saved users yet — sign in once and your name will appear
+                here next time.
+              </p>
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {visibleUsers.map((u) => (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => handleQuickLogin(u.id)}
+                    title={u.fullName}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-black/10 bg-cream px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-forest/40 hover:bg-sand-soft"
+                  >
+                    <span className="flex size-7 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
+                      {initials(u.fullName)}
+                    </span>
+                    {u.fullName}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
