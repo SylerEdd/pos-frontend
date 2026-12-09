@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getOrdersByTab } from "../../api/orderApi";
 import { useOrder } from "../../context/OrderContext";
+import { Button, EmptyState } from "../ui";
 
 interface OrderItem {
   id: number;
@@ -26,98 +27,99 @@ interface Tab {
   createdAt: string;
 }
 
-interface OrderPanelProps {
-  selectedTab: Tab | null;
-}
-
-export function OrderPanel({ selectedTab }: OrderPanelProps) {
+export function OrderPanel({ selectedTab }: { selectedTab: Tab | null }) {
   const [order, setOrder] = useState<Order | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Loading is derived, not set in the effect: we are loading whenever a
+  // table is selected but its order has not been fetched yet.
+  const [fetchedTabId, setFetchedTabId] = useState<number | null>(null);
+  const isLoading = selectedTab !== null && fetchedTabId !== selectedTab.id;
   const navigate = useNavigate();
   const { setActiveOrder } = useOrder();
 
   useEffect(() => {
-    if (!selectedTab) {
-      setOrder(null);
-      return;
-    }
-
-    setIsLoading(true);
+    if (!selectedTab) return;
     getOrdersByTab(selectedTab.id)
       .then((res) => {
-        // get the most recent open order
         const orders: Order[] = res.data;
-        const openOrder = orders.find((o) => o.status === "OPEN");
-        setOrder(openOrder ?? null);
+        setOrder(orders.find((o) => o.status === "OPEN") ?? null);
       })
       .catch(() => setOrder(null))
-      .finally(() => setIsLoading(false));
+      .finally(() => setFetchedTabId(selectedTab.id));
   }, [selectedTab]);
 
-  //Empty state
+  const panel =
+    "flex w-80 shrink-0 flex-col border-l border-black/10 bg-surface";
+
   if (!selectedTab) {
     return (
-      <div className="w-80 bg-white border-l border-gray-100 flex items-center justify-center">
-        <p className="text-gray-400 text-sm text-center px-6">
-          Choose a table to see the order
-        </p>
+      <div className={panel}>
+        <EmptyState
+          title="No table selected"
+          body="Tap a table on the left to see its order, or start a new one."
+        />
       </div>
     );
   }
 
-  //Loading state
   if (isLoading) {
     return (
-      <div className="w-80 bg-white border-l border-gray-100 flex items-center justify-center">
-        <p className="text-gray-400 text-sm">Loading order...</p>
+      <div className={panel}>
+        <p className="m-auto text-sm text-muted">Loading order…</p>
       </div>
     );
   }
 
-  //No open order on the table stayte
   if (!order) {
     return (
-      <div className="w-80 bg-white border-l border-gray-100 flex flex-col items-center justify-center gap-4 p-6">
-        <p className="text-gray-400 text-sm text-center">
-          No open order for Table #{selectedTab.tableNumber}
-        </p>
-        <button
+      <div className={`${panel} items-center justify-center gap-4 p-6`}>
+        <div className="text-center">
+          <p className="text-[15px] font-semibold text-ink">
+            Table {selectedTab.tableNumber} is free
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            No open order yet. Start one and add items from the menu.
+          </p>
+        </div>
+        <Button
+          size="lg"
+          className="w-full"
           onClick={() => {
-            setActiveOrder(selectedTab!, null);
+            setActiveOrder(selectedTab, null);
             navigate("/orders", { state: { tab: selectedTab, orderId: null } });
           }}
-          className="w-full py-3 rounded-xl text-white font-semibold text-sm"
-          style={{ background: "#0C2B4E" }}
         >
-          New Order
-        </button>
+          New order
+        </Button>
       </div>
     );
   }
 
-  // Order shows up
   return (
-    <div className="w-80 bg-white border-l border-gray-100 flex flex-col h-full">
-      <div className="px-6 py-4 border-b border-gray-100">
-        <h3 className="font-bold text-gray-800 text-base">
-          Table #{selectedTab.tableNumber}
+    <div className={`${panel} h-full`}>
+      <div className="border-b border-black/10 px-6 py-4">
+        <h3 className="text-base font-bold text-ink">
+          Table {selectedTab.tableNumber}
         </h3>
-        <p className="text-xs text-gray-400 mt-1">Order #{order.id}</p>
+        <p className="mt-0.5 text-xs text-muted">Order #{order.id}</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-6 py-4 scrollbar-thin">
         {order.orderItems.length === 0 ? (
-          <p className="text-gray-400 text-sm">No items yet</p>
+          <p className="text-sm text-muted">
+            No items yet — open the order and add from the menu.
+          </p>
         ) : (
           order.orderItems.map((item) => (
-            <div key={item.id} className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-800">
+            <div key={item.id} className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink">
                   {item.menuItemName}
                 </p>
-                <p className="text-xs text-gray-400">x{item.quantity}</p>
+                <p className="text-xs text-muted">
+                  ×{item.quantity} · €{item.unitPrice.toFixed(2)} each
+                </p>
               </div>
-              <p className="text-sm font-semibold text-gray-800">
+              <p className="shrink-0 text-sm font-semibold tabular-nums text-ink">
                 €{item.totalPrice.toFixed(2)}
               </p>
             </div>
@@ -125,27 +127,32 @@ export function OrderPanel({ selectedTab }: OrderPanelProps) {
         )}
       </div>
 
-      {/* showing the total amount */}
-      <div className="px-6 py-3 border-t border-gray-100 flex items-center justify-between">
-        <span className="text-sm font-bold text-gray-800">Total</span>
-        <span className="text-sm font-bold text-gray-800">
-          €{order.totalAmount.toFixed(2)}
-        </span>
+      <div className="border-t border-black/10 px-6 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-bold text-ink">Total</span>
+          <span className="text-base font-bold tabular-nums text-ink">
+            €{order.totalAmount.toFixed(2)}
+          </span>
+        </div>
       </div>
 
-      <div className="px-6 py-4">
-        <button
+      <div className="px-6 pb-5">
+        {/* Hover shows the next action + value. */}
+        <Button
+          size="lg"
+          className="group w-full"
           onClick={() => {
-            setActiveOrder(selectedTab!, order.id);
+            setActiveOrder(selectedTab, order.id);
             navigate("/orders", {
               state: { tab: selectedTab, orderId: order.id },
             });
           }}
-          className="w-full py-4 rounded-xl text-white font-semibold text-base transition-colors hover:opacity-90"
-          style={{ background: "#0C2B4E" }}
         >
-          Edit Order
-        </button>
+          <span className="group-hover:hidden">Edit order</span>
+          <span className="hidden group-hover:inline">
+            Edit order · €{order.totalAmount.toFixed(2)}
+          </span>
+        </Button>
       </div>
     </div>
   );

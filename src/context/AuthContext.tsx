@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- useAuth lives with its provider by design in this codebase; moving it would churn every import. */
 import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { getMe, logoutUser } from "../api/authApi";

@@ -214,7 +214,7 @@ export function UserSettings() {
 
   if (isLoading)
     return (
-      <div className="flex items-center justify-center h-full text-gray-400">
+      <div className="flex items-center justify-center h-full text-muted">
         Loading users...
       </div>
     );
@@ -223,10 +223,10 @@ export function UserSettings() {
     <div className="p-6">
       {/* Users Section */}
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-800">User Settings</h2>
+        <h2 className="text-xl font-bold text-ink">User Settings</h2>
         <button
           onClick={() => setShowForm((prev) => !prev)}
-          className="flex items-center gap-2 bg-[#0C2B4E] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#0a2340]"
+          className="flex items-center gap-2 bg-forest text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-forest-deep"
         >
           <Plus size={16} />
           Add User
@@ -234,7 +234,7 @@ export function UserSettings() {
       </div>
 
       {showForm && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow-sm">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-black/10 bg-surface p-4 shadow-[var(--shadow-card)]">
           <input
             type="text"
             placeholder="Full Name"
@@ -243,7 +243,7 @@ export function UserSettings() {
               setFormError("");
               setNewFullName(e.target.value);
             }}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+            className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
           />
           <input
             type="text"
@@ -253,7 +253,7 @@ export function UserSettings() {
               setFormError("");
               setNewUsername(e.target.value);
             }}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+            className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
           />
           <input
             type="text"
@@ -263,7 +263,7 @@ export function UserSettings() {
               setFormError("");
               setNewEmail(e.target.value);
             }}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+            className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
           />
           <input
             type="password"
@@ -273,12 +273,12 @@ export function UserSettings() {
               setFormError("");
               setNewPassword(e.target.value);
             }}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+            className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
           />
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value)}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+            className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
           >
             {roles.map((r) => (
               <option key={r.id} value={r.name}>
@@ -289,7 +289,7 @@ export function UserSettings() {
           <button
             onClick={handleAdd}
             disabled={adding}
-            className="bg-[#0C2B4E] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#0a2340]"
+            className="bg-forest text-white px-4 py-2 rounded-lg text-sm hover:bg-forest-deep"
           >
             {adding ? "Adding..." : "Confirm"}
           </button>
@@ -298,7 +298,7 @@ export function UserSettings() {
               setShowForm(false);
               setFormError("");
             }}
-            className="text-gray-400 text-sm hover:text-gray-600"
+            className="text-muted text-sm hover:text-ink-soft"
           >
             Cancel
           </button>
@@ -307,11 +307,11 @@ export function UserSettings() {
       )}
 
       {users.length === 0 ? (
-        <p className="text-gray-400">No users yet. Add one above.</p>
+        <p className="text-muted">No users yet. Add one above.</p>
       ) : (
         <div className="grid grid-cols-4 gap-3">
           {users.map((user) => (
-            <div key={user.id} className="bg-white rounded-xl p-4 shadow-sm">
+            <div key={user.id} className="rounded-[var(--radius-card)] border border-black/10 bg-surface p-4 shadow-[var(--shadow-card)]">
               {editingId === user.id ? (
                 <div className="flex flex-col gap-2 w-full">
                   <input
@@ -322,7 +322,7 @@ export function UserSettings() {
                       setEditFullName(e.target.value);
                     }}
                     placeholder="Full Name"
-                    className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+                    className="border border-black/15 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
                   />
                   <input
                     type="text"
@@ -332,7 +332,7 @@ export function UserSettings() {
                       setEditUsername(e.target.value);
                     }}
                     placeholder="Username"
-                    className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+                    className="border border-black/15 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
                   />
                   <input
                     type="text"
@@ -342,7 +342,7 @@ export function UserSettings() {
                       setEditEmail(e.target.value);
                     }}
                     placeholder="Email"
-                    className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+                    className="border border-black/15 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
                   />
                   <input
                     type="password"
@@ -352,12 +352,12 @@ export function UserSettings() {
                       setEditPassword(e.target.value);
                     }}
                     placeholder="New password (leave blank to keep)"
-                    className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+                    className="border border-black/15 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
                   />
                   <select
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value)}
-                    className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+                    className="border border-black/15 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
                   >
                     {roles.map((r) => (
                       <option key={r.id} value={r.name}>
@@ -377,7 +377,7 @@ export function UserSettings() {
                     </button>
                     <button
                       onClick={handleCancelEdit}
-                      className="text-gray-400 hover:text-gray-600"
+                      className="text-muted hover:text-ink-soft"
                     >
                       <X size={16} />
                     </button>
@@ -385,18 +385,18 @@ export function UserSettings() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold text-gray-800">
+                  <span className="font-semibold text-ink">
                     {user.fullName}
                   </span>
-                  <span className="text-sm text-gray-500">{user.username}</span>
-                  <span className="text-sm text-gray-400">{user.email}</span>
-                  <span className="text-xs font-medium text-[#0C2B4E] mt-1">
+                  <span className="text-sm text-muted">{user.username}</span>
+                  <span className="text-sm text-muted">{user.email}</span>
+                  <span className="text-xs font-medium text-forest mt-1">
                     {user.roles.join(", ")}
                   </span>
                   <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleEdit(user)}
-                      className="text-gray-400 hover:text-[#0C2B4E] transition-colors"
+                      className="text-muted hover:text-forest transition-colors"
                     >
                       <Pencil size={16} />
                     </button>
@@ -411,10 +411,10 @@ export function UserSettings() {
       {/* Roles Section */}
       <div className="mt-10">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-800">Roles</h2>
+          <h2 className="text-xl font-bold text-ink">Roles</h2>
           <button
             onClick={() => setShowRoleForm((prev) => !prev)}
-            className="flex items-center gap-2 bg-[#0C2B4E] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#0a2340]"
+            className="flex items-center gap-2 bg-forest text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-forest-deep"
           >
             <Plus size={16} />
             Add Role
@@ -422,7 +422,7 @@ export function UserSettings() {
         </div>
 
         {showRoleForm && (
-          <div className="mb-6 flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow-sm">
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-black/10 bg-surface p-4 shadow-[var(--shadow-card)]">
             <input
               type="text"
               placeholder="Role name e.g. WAITER"
@@ -431,12 +431,12 @@ export function UserSettings() {
                 setRoleError("");
                 setNewRoleName(e.target.value);
               }}
-              className="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0C2B4E]"
+              className="border border-black/15 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
             />
             <button
               onClick={handleAddRole}
               disabled={addingRole}
-              className="bg-[#0C2B4E] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#0a2340]"
+              className="bg-forest text-white px-4 py-2 rounded-lg text-sm hover:bg-forest-deep"
             >
               {addingRole ? "Adding..." : "Confirm"}
             </button>
@@ -445,7 +445,7 @@ export function UserSettings() {
                 setShowRoleForm(false);
                 setRoleError("");
               }}
-              className="text-gray-400 text-sm hover:text-gray-600"
+              className="text-muted text-sm hover:text-ink-soft"
             >
               Cancel
             </button>
@@ -455,8 +455,8 @@ export function UserSettings() {
 
         <div className="grid grid-cols-4 gap-3">
           {roles.map((role) => (
-            <div key={role.id} className="bg-white rounded-xl p-4 shadow-sm">
-              <span className="font-medium text-[#0C2B4E]">{role.name}</span>
+            <div key={role.id} className="rounded-[var(--radius-card)] border border-black/10 bg-surface p-4 shadow-[var(--shadow-card)]">
+              <span className="font-medium text-forest">{role.name}</span>
             </div>
           ))}
         </div>
